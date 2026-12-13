@@ -53,6 +53,32 @@ input[type=range]{accent-color:var(--acc);width:130px;height:44px;margin:0}
 #tip{position:fixed;right:16px;bottom:150px;max-width:250px;padding:10px 14px;font-size:13px;color:var(--mut)}
 #tip b{color:var(--ink)}
 #load{position:fixed;inset:0;display:grid;place-items:center;font-size:18px;color:var(--mut);background:var(--bg);transition:opacity .5s}
+#bLearn{background:#ffd23f;border-color:#ffd23f;color:#1d1622}
+#bLearn:hover{background:#ffe27a}
+#learn{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(600px,calc(100% - 24px));max-height:calc(100% - 24px);overflow-y:auto;padding:18px 20px 16px;z-index:5;-webkit-user-select:text;user-select:text;background:rgba(28,22,34,.96)}
+#learn[hidden],#learn [hidden]{display:none!important}
+#learn .x{position:absolute;right:8px;top:8px;min-height:40px;min-width:40px;padding:0}
+#learn .k{color:#ffd23f;font-weight:700;font-size:14px}
+#learn h2{margin:2px 44px 8px 0;font-size:26px;line-height:1.2}
+#learn p{margin:0 0 10px;font-size:17px;line-height:1.7;color:#efe9f2}
+#learn canvas{display:block;width:100%;aspect-ratio:2/1;border-radius:10px;background:#0e1114;margin:4px 0 10px}
+#learn .ctl{display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:15px;color:var(--mut);margin-bottom:10px}
+#learn .ctl input[type=range]{flex:1;width:auto;min-width:140px}
+#learn .fact{background:rgba(255,210,63,.12);border-left:4px solid #ffd23f;border-radius:8px;padding:8px 12px;font-size:15px;line-height:1.6;color:#f4eff6;margin-bottom:12px}
+#learn .fact b{color:#ffd23f}
+#learn .nav{display:flex;gap:8px;align-items:center}
+#learn .nav button{flex:1}
+#learn .dots{display:flex;gap:6px;justify-content:center;margin:0 0 10px}
+#learn .dots button{min-height:28px;min-width:28px;padding:0;border-radius:50%;font-size:13px}
+#learn .dots button.on{background:#ffd23f;border-color:#ffd23f;color:#1d1622}
+#learn .see{width:100%;margin-bottom:10px;background:rgba(255,90,78,.18);border-color:var(--acc)}
+#learn .q{margin-bottom:14px}
+#learn .q b{display:block;font-size:17px;margin-bottom:6px}
+#learn .q button{display:block;width:100%;text-align:left;margin-bottom:6px;font-weight:500;white-space:normal;padding:8px 14px}
+#learn .q button.ok{background:#2f7a4a;border-color:#57e08a}
+#learn .q button.no{background:#7a2f2f;border-color:#ff5a4e}
+#learn .q .fb{font-size:15px;color:#ffd23f;min-height:1.4em}
+@media(max-width:760px){#learn{padding:14px 14px 12px}#learn h2{font-size:22px}#learn p{font-size:16px}}
 @media(max-width:760px){
  header{left:10px;top:10px;padding:10px 12px;max-width:calc(100% - 20px)}
  header p{font-size:13px}
@@ -85,7 +111,7 @@ input[type=range]{accent-color:var(--acc);width:130px;height:44px;margin:0}
 </aside>
 <div id="labels"></div>
 <div id="bubbles"></div>
-<aside id="tip" class="panel"><b>試試看：</b>點控制台切換拆解、點機械手臂讓它轉動、點工程師聽解說、推上隱私遮罩看牆上畫面變黑。</aside>
+<aside id="tip" class="panel"><b>試試看：</b>點控制台切換拆解、點機械手臂讓它轉動、點工程師聽解說、推上隱私遮罩看牆上畫面變黑。按黃色的「成像原理」，一步步看懂 Webcam 怎麼拍出影像！</aside>
 <section id="info" class="panel" hidden aria-live="polite">
  <button class="x" id="iX" aria-label="關閉">✕</button>
  <div class="n" id="iN"></div>
@@ -94,8 +120,22 @@ input[type=range]{accent-color:var(--acc);width:130px;height:44px;margin:0}
  <ul id="iS"></ul>
  <div class="row"><button id="iP">上一個</button><button id="iF">下一個</button></div>
 </section>
+<section id="learn" class="panel" hidden role="dialog" aria-modal="false" aria-labelledby="lT">
+ <button class="x" id="lX" aria-label="關閉解說">✕</button>
+ <div class="k" id="lK"></div>
+ <h2 id="lT"></h2>
+ <div class="dots" id="lDots"></div>
+ <p id="lP"></p>
+ <canvas id="lC" width="480" height="240" aria-hidden="true"></canvas>
+ <div class="ctl" id="lCtl"></div>
+ <div id="lQ"></div>
+ <div class="fact" id="lF"></div>
+ <button class="see" id="lSee">在 3D 模型上看這個零件</button>
+ <div class="nav"><button id="lPrev">上一步</button><button id="lNext">下一步</button></div>
+</section>
 <div id="chips"></div>
 <nav id="bar" class="panel">
+ <button id="bLearn">成像原理</button>
  <button id="bHome">回到全景</button>
  <button id="bExp" class="on">組合</button>
  <label class="rng">拆解<input type="range" id="rExp" min="0" max="1" step="0.01" value="0" aria-label="拆解程度"></label>
@@ -503,7 +543,7 @@ $('#bSnd').onclick=async e=>{const b=e.currentTarget;if(!sndOn){try{sndOn=await 
 $('#iX').onclick=deselect;
 $('#iP').onclick=()=>select((ST.sel+parts.length-1)%parts.length);
 $('#iF').onclick=()=>select((ST.sel+1)%parts.length);
-addEventListener('keydown',e=>{if(e.target.closest&&e.target.closest('input'))return;if(e.key==='Escape')home();else if(e.key==='ArrowRight')select((ST.sel+1)%parts.length);else if(e.key==='ArrowLeft')select((ST.sel+parts.length-1+(ST.sel<0?1:0))%parts.length)});
+addEventListener('keydown',e=>{if(lOn){if(e.key==='Escape')lClose();else if(!(e.target.closest&&e.target.closest('input'))){if(e.key==='ArrowRight')lShow(LI+1);else if(e.key==='ArrowLeft'&&LI>0)lShow(LI-1)}return}if(e.target.closest&&e.target.closest('input'))return;if(e.key==='Escape')home();else if(e.key==='ArrowRight')select((ST.sel+1)%parts.length);else if(e.key==='ArrowLeft')select((ST.sel+parts.length-1+(ST.sel<0?1:0))%parts.length)});
 
 /* ---------- speech bubbles ---------- */
 const bubs=[];
@@ -654,6 +694,152 @@ function loop(){
   if(document.activeElement!==rngEl)rngEl.value=t;bExp.textContent=t>.5?'組合':'拆解';bExp.classList.toggle('on',t>.5);
  }
 }
+/* ---------- 成像原理（給 10–12 歲） ---------- */
+const LF='"Noto Sans TC",system-ui,sans-serif';
+const LV={foc:330,filt:true,mix:0,fps:30};
+const lc=$('#lC'),lx=lc.getContext('2d');
+function lSize(){const d=Math.min(2,devicePixelRatio||1);lc.width=480*d;lc.height=240*d;lx.setTransform(d,0,0,d,0,0)}
+function lText(s,x,y,c='#f4eff6',sz=15,w=700,al='left'){lx.fillStyle=c;lx.font=`${w} ${sz}px ${LF}`;lx.textAlign=al;lx.fillText(s,x,y);lx.textAlign='left'}
+function lLine(x1,y1,x2,y2,c,w=2,dash){lx.strokeStyle=c;lx.lineWidth=w;lx.setLineDash(dash||[]);lx.beginPath();lx.moveTo(x1,y1);lx.lineTo(x2,y2);lx.stroke();lx.setLineDash([])}
+function lDot(x,y,r,c){lx.fillStyle=c;lx.beginPath();lx.arc(x,y,r,0,7);lx.fill()}
+function lCam(x,y){lx.fillStyle='#2a2430';lx.fillRect(x,y-22,56,44);lx.strokeStyle='#bcb0c5';lx.lineWidth=2;lx.strokeRect(x,y-22,56,44);lDot(x,y,16,'#3a3240');lDot(x,y,10,'#4aa8ff');lDot(x-3,y-3,3,'#fff')}
+const lerp=(a,b,t)=>a+(b-a)*t;
+// 1. 光的反射
+function dL1(T){
+ lDot(56,52,24,'#ffd23f');for(let i=0;i<10;i++){const a=i/10*Math.PI*2+T*.3;lLine(56+Math.cos(a)*30,52+Math.sin(a)*30,56+Math.cos(a)*40,52+Math.sin(a)*40,'#ffd23f',3)}
+ const A=[220,168],K=[404,120];
+ lLine(76,66,A[0]-20,A[1]-18,'rgba(255,210,63,.5)',2,[6,6]);lLine(A[0]+24,A[1]-10,K[0]-18,K[1]+4,'rgba(255,90,78,.6)',2,[6,6]);
+ [[-1,-.2],[-.4,1],[.6,1]].forEach(([dx,dy])=>lLine(A[0]+dx*30,A[1]+dy*24,A[0]+dx*70,A[1]+dy*50,'rgba(255,90,78,.25)',2,[4,6]));
+ lDot(A[0],A[1],26,'#e0393a');lDot(A[0]-8,A[1]-8,6,'rgba(255,255,255,.35)');lx.fillStyle='#57e08a';lx.beginPath();lx.ellipse(A[0]+8,A[1]-30,9,4,-.5,0,7);lx.fill();
+ lCam(K[0],K[1]);
+ for(let k=0;k<6;k++){const ph=(T*.45+k/6)%1;let x,y,c;if(ph<.5){const u=ph/.5;x=lerp(76,A[0]-20,u);y=lerp(66,A[1]-18,u);c='#ffd23f'}else{const u=(ph-.5)/.5;x=lerp(A[0]+24,K[0]-18,u);y=lerp(A[1]-10,K[1]+4,u);c='#ff5a4e'}lDot(x,y,5,c)}
+ lText('太陽光（有很多顏色）',90,40,'#ffd23f');lText('蘋果把「紅光」反彈出去',140,222,'#ff8a80');lText('Webcam',378,172,'#bcb0c5',14,500);
+}
+// 2. 鏡頭與對焦
+function dL2(T){
+ const ay=125,lxp=230,ox=56,oh=62,f=80,u=lxp-ox,v=1/(1/f-1/u),ix=lxp+v,ih=-oh*v/u,sx=LV.foc;
+ lLine(20,ay,470,ay,'#2a3036',1);
+ lLine(ox,ay,ox,ay-oh,'#57e08a',5);lx.fillStyle='#57e08a';lx.beginPath();lx.moveTo(ox-10,ay-oh+6);lx.lineTo(ox,ay-oh-10);lx.lineTo(ox+10,ay-oh+6);lx.fill();
+ lx.fillStyle='rgba(120,190,255,.35)';lx.strokeStyle='#8fd0ff';lx.lineWidth=2;lx.beginPath();lx.ellipse(lxp,ay,13,84,0,0,7);lx.fill();lx.stroke();
+ const hits=[];
+ [-70,-35,0,35,70].forEach(ly=>{const py=ay+ly,iy=ay-ih;const k=(iy-py)/(ix-lxp),hy=py+k*(sx-lxp);hits.push(hy);lLine(ox,ay-oh,lxp,py,'rgba(255,210,63,.75)',1.6);lLine(lxp,py,sx,hy,'rgba(255,210,63,.75)',1.6)});
+ lx.fillStyle='#4aa8ff';lx.fillRect(sx,ay-80,8,160);
+ const iy=ay-ih,blur=Math.abs(Math.max(...hits)-Math.min(...hits)),sharp=blur<10;
+ lx.globalAlpha=Math.max(.25,1-blur/60);lLine(sx-6,ay,sx-6,lerp(ay,iy,1),'#57e08a',4+Math.min(14,blur/4));lx.globalAlpha=1;
+ lText('物體',ox-16,ay+28,'#57e08a');lText('鏡頭',lxp-16,ay+108,'#8fd0ff');lText('感測器',sx-18,232,'#4aa8ff',14);
+ lText(sharp?'清楚！影像上下顛倒了':'模糊…再移動看看',470,30,sharp?'#57e08a':'#ffb347',18,900,'right');
+}
+// 3. 紅外截止濾光片
+const RB=['#ff3b30','#ff9500','#ffd60a','#34c759','#0a84ff','#5e5ce6','#bf5af2'];
+function dL3(T){
+ const fx=210,sy=120,sxp=330;
+ RB.forEach((c,i)=>{const y=sy-27+i*9;lLine(20,y,sxp,y,c,3)});
+ const iy=sy+42,flick=.6+.4*Math.sin(T*6);
+ if(LV.filt){lLine(20,iy,fx,iy,`rgba(150,20,30,${flick})`,4,[10,5]);lLine(fx,iy,120,iy+46,`rgba(150,20,30,${flick})`,4,[10,5]);
+  lx.fillStyle='rgba(120,220,255,.25)';lx.strokeStyle='#8fd0ff';lx.lineWidth=2;lx.fillRect(fx,sy-60,14,130);lx.strokeRect(fx,sy-60,14,130);lText('濾光片',fx-12,sy-66,'#8fd0ff',14)}
+ else lLine(20,iy,sxp,iy,`rgba(150,20,30,${flick})`,4,[10,5]);
+ lx.fillStyle='#4aa8ff';lx.fillRect(sxp,sy-60,8,130);
+ lText('看得見的光',24,sy-36,'#f4eff6',14);lText('紅外線（眼睛看不見）',24,iy+22,'#ff8a80',14);
+ // 照片預覽
+ const px=360,py=58,pw=104,ph=78,tint=LV.filt?0:1;
+ lx.fillStyle=LV.filt?'#7cc4ff':'#b9a0e8';lx.fillRect(px,py,pw,ph*.55);
+ lx.fillStyle=LV.filt?'#3fa34d':'#e48fc0';lx.fillRect(px,py+ph*.55,pw,ph*.45);
+ lx.fillStyle=LV.filt?'#2c7a36':'#d27aa8';lx.beginPath();lx.arc(px+34,py+42,18,0,7);lx.fill();lx.beginPath();lx.arc(px+70,py+38,14,0,7);lx.fill();
+ lx.strokeStyle='#f4eff6';lx.lineWidth=2;lx.strokeRect(px,py,pw,ph);
+ lText('拍到的照片',px+pw/2,py-8,'#bcb0c5',14,500,'center');
+ lText(tint?'顏色怪怪的、偏粉紅':'顏色正常',px+pw/2,py+ph+22,tint?'#ff8a80':'#57e08a',15,700,'center');
+}
+// 4. 像素 = 小水桶
+const smile=(i,j)=>{const x=(i+.5)/14,y=(j+.5)/8,d=Math.hypot((x-.5)*1.75,y-.5);if(d>.46)return .08;const e1=Math.hypot((x-.38)*1.75,y-.38),e2=Math.hypot((x-.62)*1.75,y-.38);if(e1<.07||e2<.07)return .12;const m=Math.hypot((x-.5)*1.75,(y-.48));if(y>.6&&m>.18&&m<.27)return .15;return 1};
+function dL4(T){
+ const cyc=T%5,ph=Math.min(1,cyc/3),cs=18,gx=34,gy=44;
+ lText('每一格 = 一個像素（像小水桶）',gx,28,'#f4eff6',15);
+ for(let j=0;j<8;j++)for(let i=0;i<14;i++){const b=smile(i,j),fl=Math.min(1,ph*b),x=gx+i*cs,y=gy+j*cs;lx.fillStyle='#1b2026';lx.fillRect(x+1,y+1,cs-2,cs-2);lx.fillStyle='#4aa8ff';lx.fillRect(x+2,y+cs-1-fl*(cs-3),cs-4,fl*(cs-3))}
+ if(cyc<3)for(let k=0;k<18;k++){const r=((Math.sin(k*91.7)*43758.5)%1+1)%1,r2=((Math.sin(k*17.3)*9137.1)%1+1)%1;const i=Math.floor(r*14),j=Math.floor(r2*8);if(smile(i,j)<.5)continue;const fall=((T*1.6+r2)%1);lDot(gx+i*cs+cs/2,gy-14+fall*(j*cs+14),3,'#ffd23f')}
+ lText(cyc<3?'曝光中：光子落進桶子…':'完成！亮的地方裝比較多',gx,gy+8*cs+22,cyc<3?'#ffd23f':'#57e08a',15);
+ const rx=320,ry=70,rc=9;lText('變成數字後，電腦看到：',rx-2,ry-14,'#bcb0c5',14,500);
+ for(let j=0;j<8;j++)for(let i=0;i<14;i++){const g=Math.round(Math.min(1,ph*smile(i,j))*255);lx.fillStyle=`rgb(${g},${g},${g})`;lx.fillRect(rx+i*rc,ry+j*rc,rc,rc)}
+ lx.strokeStyle='#555';lx.lineWidth=1;lx.strokeRect(rx,ry,14*rc,8*rc);
+ const g=Math.round(Math.min(1,ph)*255);lText(`亮：${g}　暗：${Math.round(Math.min(1,ph*.1)*255)}`,rx,ry+8*rc+22,'#f4eff6',14,500);
+}
+// 5. 拜耳濾色片
+function scene(u,v){const s=(cx,cy,r)=>Math.hypot((u-cx)*1.6,v-cy)<r;if(s(.78,.27,.2))return[255,214,60];if(s(.25,.74,.11))return[232,52,64];if(Math.abs(u-.25)<.02&&v>.74&&v<.95)return[30,110,40];if(v>=.6)return[60,170,70];return[80+70*v,150+70*v,240]}
+function dL5(T){
+ const N=24,M=15,cs=9,gx=24,gy=40,m=LV.mix;
+ for(let j=0;j<M;j++)for(let i=0;i<N;i++){const c=scene((i+.5)/N,(j+.5)/M),ch=j%2===0?(i%2===0?0:1):(i%2===0?1:2),mo=[0,0,0];mo[ch]=c[ch];const r=c.map((v,k)=>Math.round(lerp(mo[k],v,m)));lx.fillStyle=`rgb(${r})`;lx.fillRect(gx+i*cs,gy+j*cs,cs-(m>.95?0:1),cs-(m>.95?0:1))}
+ lText(m<.5?'感測器原本拍到的（紅綠藍格子）':'電腦混合後的彩色照片',gx,28,'#f4eff6',14);
+ const zx=300,zy=52,z=44;[['R','#e0393a'],['G','#34a853'],['G','#34a853'],['B','#2f6fe0']].forEach(([t,c],k)=>{const x=zx+(k%2)*z,y=zy+Math.floor(k/2)*z;lx.fillStyle=c;lx.fillRect(x,y,z-3,z-3);lText(t,x+z/2-1,y+z/2+7,'#fff',20,900,'center')});
+ lText('放大看 2×2 格：',zx,zy-12,'#bcb0c5',14,500);
+ lText('紅 1、綠 2、藍 1',zx,zy+2*z+22,'#f4eff6',15);lText('綠色最多！',zx,zy+2*z+44,'#57e08a',15);
+}
+// 6. 每秒很多張 → 影片
+function dL6(T){
+ const fps=LV.fps,ball=t=>{const p=(t*.5)%2,q=p<1?p:2-p;return[q,Math.abs(Math.sin(t*Math.PI*1.4))]};
+ lText('底片條：每一格是一張照片',20,22,'#bcb0c5',13,500);
+ const fw=62,off=(T*40)%fw;for(let k=-1;k<9;k++){const x=20+k*fw-off;if(x>470||x<-fw)continue;lx.fillStyle='#1b2026';lx.fillRect(x,30,fw-6,40);const tk=T-(8-k)*.12;const[b,h]=ball(Math.floor(tk*fps)/fps);lDot(x+6+b*(fw-18),62-h*24,4,'#ff5a4e')}
+ const bx=150,by=88,bw=180,bh=100;lx.fillStyle='#1b2026';lx.fillRect(bx,by,bw,bh);lx.strokeStyle='#bcb0c5';lx.lineWidth=2;lx.strokeRect(bx,by,bw,bh);
+ const[b,h]=ball(Math.floor(T*fps)/fps);lx.fillStyle='#2a3a2a';lx.fillRect(bx,by+bh-10,bw,10);lDot(bx+14+b*(bw-28),by+bh-22-h*60,11,'#ff5a4e');
+ lText(`螢幕上：每秒 ${fps} 張`,bx+bw/2,by-6,'#f4eff6',14,700,'center');
+ lText(fps<10?'一格一格跳，不順':fps<30?'有點卡卡的':'很順，看起來在動！',bx+bw/2,by+bh+20,fps<10?'#ffb347':fps<30?'#ffd23f':'#57e08a',15,900,'center');
+ const st=['感測器','ISP 小電腦','USB 線','電腦螢幕'],y=232;st.forEach((s,i)=>{const x=20+i*118;lText(s,x+40,y,i===Math.floor(T)%4?'#ffd23f':'#bcb0c5',14,700,'center');if(i<3)lText('→',x+98,y,'#555',14)});
+}
+const LS=[
+ {k:'第 1 步',t:'光從哪裡來？',p:0,d:dL1,
+  b:'我們看得到東西，是因為光（太陽或電燈）照到東西上，再反彈進我們的眼睛。Webcam 也一樣：從物體反彈過來的光，先穿過最前面的保護玻璃，才進到相機裡面。',
+  f:'<b>想一想：</b>紅蘋果看起來是紅色，是因為它把紅色的光反彈出來，其他顏色的光都被它「吃掉」了。'},
+ {k:'第 2 步',t:'鏡頭：把光聚在一起',p:2,d:dL2,
+  b:'鏡頭是幾片像放大鏡一樣、中間比較厚的玻璃（凸透鏡）。它會把同一個點發出的光，聚回到一個點上，在感測器上畫出一張小小的、上下顛倒的影像。拉拉下面的滑桿：感測器放在剛好的位置，畫面才會清楚，這就叫「對焦」。',
+  f:'<b>你知道嗎？</b>你的眼睛裡也有一個鏡頭（水晶體），眼睛後面看到的影像其實也是倒過來的，是大腦幫你把它轉正！',
+  c:'<span>轉動對焦環</span><input type="range" id="lFoc" min="290" max="460" step="1" aria-label="感測器位置">'},
+ {k:'第 3 步',t:'擋住看不見的紅外線',p:3,d:dL3,
+  b:'陽光裡除了彩虹的顏色，還有眼睛看不見的「紅外線」。可是感測器看得到它，照片顏色就會變得怪怪的、偏粉紅。所以鏡頭後面有一片「紅外截止濾光片」，把紅外線擋回去。按按鈕把濾光片拿掉看看！',
+  f:'<b>動手試：</b>電視遙控器就是用紅外線發訊號。用手機相機對著遙控器按按鍵，有時候能在螢幕上看到它一閃一閃喔！',
+  c:'<button id="lFilt">拿掉濾光片</button>'},
+ {k:'第 4 步',t:'感測器：幾百萬個小水桶',p:4,d:dL4,
+  b:'感測器表面排滿了非常多小格子，每一格叫做「像素」。光照進來，就像雨滴掉進水桶：越亮的地方，桶子裝得越滿。最後，每一格裝了多少，會變成一個數字——亮的數字大、暗的數字小。照片其實就是一大堆數字！',
+  f:'<b>好大的數字：</b>1080p 的 Webcam 有 1920 × 1080 ≈ 207 萬個像素。如果一秒數一個，要不停數 24 天才數得完！'},
+ {k:'第 5 步',t:'顏色是怎麼來的？',p:4,d:dL5,
+  b:'其實每個像素只分得出「亮」或「暗」，看不出顏色。所以每一格上面都蓋了一小片紅、綠或藍的透明色片，排得像棋盤一樣。電腦再參考旁邊格子的顏色來「猜」並混合，就變回彩色照片了。拉動滑桿看看混合的過程！',
+  f:'<b>為什麼綠色最多？</b>因為人的眼睛對綠色最敏感。電腦螢幕上的所有顏色，也都是用紅、綠、藍三種光混出來的。',
+  c:'<span>格子</span><input type="range" id="lMix" min="0" max="1" step="0.01" aria-label="混合程度"><span>彩色</span>'},
+ {k:'第 6 步',t:'一秒 30 張，變成影片',p:5,d:dL6,
+  b:'主機板上的小電腦（ISP）會把數字整理好：調整顏色和亮度、去掉雜點、把檔案壓小，再透過 USB 線送到電腦。Webcam 每秒拍 30 張照片，一張接一張快速播放，就像翻頁動畫一樣，看起來就會動了！試試把每秒張數調低。',
+  f:'<b>比一比：</b>電影院的電影每秒 24 張，很多電玩每秒 60 張以上，所以畫面看起來更順。',
+  c:'<span>每秒張數</span><button data-fps="2">2 張</button><button data-fps="8">8 張</button><button data-fps="30">30 張</button>'},
+ {k:'挑戰',t:'小測驗',quiz:[
+  ['鏡頭的工作是什麼？',['把光聚在一起，畫出影像','把聲音變大','幫電腦充電'],0,'鏡頭就像放大鏡，把光聚到感測器上。'],
+  ['感測器上的一個小格子叫做什麼？',['鏡片','像素','螺絲'],1,'每個像素就像一個接光的小水桶。'],
+  ['為什麼影片看起來會動？',['因為鏡頭一直在轉','因為每秒拍很多張照片，快速連續播放','因為螢幕在發抖'],1,'每秒 30 張，眼睛就會覺得在動。']]}
+];
+let LI=0,lOn=false;
+$('#lDots').innerHTML=LS.map((s,i)=>`<button data-i="${i}" aria-label="${s.t}">${s.quiz?'?':i+1}</button>`).join('');
+function lShow(i){
+ LI=(i+LS.length)%LS.length;const s=LS[LI];
+ $('#lK').textContent=s.k+' / 共 '+(LS.length-1)+' 步';if(s.quiz)$('#lK').textContent='學完了，來挑戰！';
+ $('#lT').textContent=s.t;$('#lP').textContent=s.quiz?'答對越多題，表示你越懂 Webcam 怎麼拍照喔！':s.b;
+ $('#lF').innerHTML=s.f||'';$('#lF').hidden=!s.f;$('#lC').hidden=!s.d;$('#lSee').hidden=s.p===undefined;
+ $('#lCtl').innerHTML=s.c||'';$('#lCtl').hidden=!s.c;
+ $('#lQ').innerHTML=s.quiz?s.quiz.map((q,qi)=>`<div class="q"><b>${qi+1}. ${q[0]}</b>${q[1].map((a,ai)=>`<button data-q="${qi}" data-a="${ai}">${'ABC'[ai]}. ${a}</button>`).join('')}<div class="fb" id="fb${qi}"></div></div>`).join(''):'';
+ [...$('#lDots').children].forEach((b,k)=>b.classList.toggle('on',k===LI));
+ $('#lPrev').disabled=LI===0;$('#lNext').textContent=LI===LS.length-1?'回到第 1 步':'下一步';
+ const foc=$('#lFoc');if(foc){foc.value=LV.foc;foc.oninput=e=>LV.foc=+e.target.value}
+ const mix=$('#lMix');if(mix){mix.value=LV.mix;mix.oninput=e=>LV.mix=+e.target.value}
+ const fl=$('#lFilt');if(fl){const u=()=>{fl.textContent=LV.filt?'拿掉濾光片':'裝回濾光片';fl.classList.toggle('on',!LV.filt)};u();fl.onclick=()=>{LV.filt=!LV.filt;u();sfx.click()}}
+ $('#lCtl').querySelectorAll('[data-fps]').forEach(b=>{b.classList.toggle('on',+b.dataset.fps===LV.fps);b.onclick=()=>{LV.fps=+b.dataset.fps;$('#lCtl').querySelectorAll('[data-fps]').forEach(x=>x.classList.toggle('on',x===b));sfx.click()}});
+ $('#learn').scrollTop=0;sfx.part(LI);
+}
+$('#lQ').addEventListener('click',e=>{const b=e.target.closest('[data-q]');if(!b)return;const q=LS[LI].quiz[+b.dataset.q],ok=+b.dataset.a===q[2];b.parentElement.querySelectorAll('button').forEach(x=>x.classList.remove('ok','no'));b.classList.add(ok?'ok':'no');$('#fb'+b.dataset.q).textContent=ok?'答對了！'+q[3]:'再想想看～';ok?sfx.hello():sfx.click()});
+$('#lDots').addEventListener('click',e=>{const b=e.target.closest('button');if(b)lShow(+b.dataset.i)});
+function lOpen(){lOn=true;$('#learn').hidden=false;$('#bLearn').classList.add('on');lSize();lShow(LI);lTick()}
+function lClose(){lOn=false;$('#learn').hidden=true;$('#bLearn').classList.remove('on')}
+let lT0=performance.now();
+function lTick(){if(!lOn)return;requestAnimationFrame(lTick);const s=LS[LI];if(!s.d)return;const T=RM?2.2:(performance.now()-lT0)/1000;lx.clearRect(0,0,480,240);lx.fillStyle='#0e1114';lx.fillRect(0,0,480,240);s.d(T)}
+$('#bLearn').onclick=()=>lOn?lClose():lOpen();
+$('#lX').onclick=lClose;
+$('#lPrev').onclick=()=>lShow(LI-1);
+$('#lNext').onclick=()=>lShow(LI+1);
+$('#lSee').onclick=()=>{const p=LS[LI].p;lClose();select(p)};
+addEventListener('resize',()=>{if(lOn)lSize()});
 loop();
 $('#load').style.opacity=0;setTimeout(()=>$('#load').remove(),600);
 setTimeout(()=>setExplode(1,2.2),RM?0:900);
